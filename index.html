@@ -1,0 +1,136 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LocoRide</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#1565c0"><link rel="icon" href="icon-192.png"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700&family=Hind:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f3f6f4;--card:#fff;--ink:#12261f;--line:#d5dfda;--main:#1565c0;--plate:#f26a21}
+.dark{--bg:#0d1a16;--card:#162822;--ink:#e8f2ee;--line:#2b423a;--main:#1e78d8}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px Hind,sans-serif}
+header{background:var(--main);color:#fff;padding:12px;display:flex;gap:8px;align-items:center}
+h1,h2,h3{font-family:'Baloo 2',sans-serif;margin:0}h1{flex:1}main{padding:12px;max-width:600px;margin:auto}
+button,input,select,.btn{font:inherit;padding:10px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none}
+input,select{width:100%;box-sizing:border-box;margin:5px 0}input[type=checkbox]{width:auto}
+.go{background:var(--plate);color:#111;border:0;font-weight:600}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:10px 0}
+.card img{width:100%;border-radius:8px}.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+#load{position:fixed;inset:0;background:var(--main);display:grid;place-content:center;z-index:9;transition:opacity .4s}
+#load img{width:110px;animation:p 1s infinite alternate}@keyframes p{to{transform:scale(1.12)}}#view{animation:in .3s}@keyframes in{from{opacity:0}}
+button:active{transform:scale(.96)}header select{width:auto}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}.tiles button{aspect-ratio:1.3;font:700 18px 'Baloo 2';border-bottom:4px solid var(--plate)}
+#menu{display:none}#menu.open{display:flex}
+body{line-height:1.45}header{padding:14px 12px;position:sticky;top:0;z-index:5;box-shadow:0 2px 12px #0003}header h1{font-size:22px}
+header button,header select{background:#ffffff22;color:#fff;border:0}header option{color:#000}
+main>.row:first-child{background:var(--card);border-radius:14px;padding:6px;margin:0;border:1px solid var(--line)}main>.row:first-child button{flex:1;border:0;font-weight:600}
+button,.btn{cursor:pointer;min-height:44px}input,select{border-radius:10px;padding:12px}
+.tiles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border-radius:18px;box-shadow:0 6px 18px #1565c01f}
+.tiles svg{width:44px;height:44px;fill:none;stroke:var(--main);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.card{border-radius:18px;box-shadow:0 6px 18px #0000000f}.card h3{font-size:20px}.card .row button{flex:1}form{background:var(--card);border-radius:18px;padding:14px;margin-top:12px}form .go,#find{width:100%}
+.hero{margin:18px 2px 4px;font-size:24px}
+</style></head><body>
+<div id="load"><img src="icon-192.png" alt="Loading"></div>
+<header><h1>LocoRide</h1><select id="lang"><option value="en">EN</option><option value="hi">हिं</option><option value="bn">বাং</option><option value="mr">मरा</option><option value="ur">اردو</option></select><button id="theme" aria-label="Theme">◐</button><button id="gear" aria-label="Menu">☰</button><button id="auth">Sign in</button></header>
+<main>
+<div class="row"><button class="go" data-v="home">Search</button><button data-v="add">Add listing</button><button data-v="mine">My listings</button></div>
+<div id="view"></div>
+<p><small>LocoRide does not verify vehicles, drivers or documents and takes no part in payments. Check everything yourself before paying any advance.</small></p>
+<div class="row" id="menu"><a class="btn" id="insta" hidden>Follow us on Instagram</a><a class="btn" href="legal.html">Privacy and Terms</a><button id="shareapp">Share app</button><button id="install" hidden>Install app</button><button id="erase">Delete my data</button></div>
+</main>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const config={apiKey:"AIzaSyAGVNMOClbuaHsimYTTX1hLsNqlmoieAr4",authDomain:"locoride-feec3.firebaseapp.com",projectId:"locoride-feec3",storageBucket:"locoride-feec3.firebasestorage.app",messagingSenderId:"304721597149",appId:"1:304721597149:web:709694cb96f80add930134"};
+const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
+const $=s=>document.querySelector(s),view=$('#view');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const TYPES=['Car / SUV','Wedding car','Tempo Traveller / Bus','Driver only'];
+const ICONS=['<path d="M3 16v-4l2-5h14l2 5v4H3zM5 16v3M19 16v3M3 12h18"/><path d="M7 14h.01M17 14h.01"/>', '<path d="M3 16v-4l2-5h14l2 5v4H3zM5 16v3M19 16v3M3 12h18"/><path d="M7 14h.01M17 14h.01"/><path d="M12 6C8 3 10 1 12 3c2-2 4 0 0 3"/>', '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M3 11h18M9 4v7M15 4v7M7 17v3M17 17v3"/>', '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2"/><path d="M3 11h7M14 11h7M12 14v7"/>'];
+const opts=TYPES.map(t=>`<option value="${t}">${t}</option>`).join('');
+const log=(action,info='')=>auth.currentUser&&F.addDoc(F.collection(db,'logs'),{uid:auth.currentUser.uid,email:auth.currentUser.email,action,info,at:F.serverTimestamp()});
+async function login(){
+ if(auth.currentUser)return true;
+ if(!confirm('I agree to the Terms and Privacy Policy: LocoRide does not verify listings; my sign-in, listings and calls are recorded.'))return false;
+ const r=await A.signInWithPopup(auth,new A.GoogleAuthProvider());
+ await F.addDoc(F.collection(db,'consents'),{uid:r.user.uid,email:r.user.email,version:1,at:F.serverTimestamp()});
+ log('sign-in');return true;
+}
+$('#auth').onclick=()=>auth.currentUser?A.signOut(auth):login();
+A.onAuthStateChanged(auth,u=>$('#auth').textContent=u?'Sign out':'Sign in');
+const dark=v=>{document.body.classList.toggle('dark',v);localStorage.theme=v?'d':'l'};
+dark(localStorage.theme?localStorage.theme=='d':matchMedia('(prefers-color-scheme:dark)').matches);
+$('#theme').onclick=()=>dark(!document.body.classList.contains('dark'));
+const card=(id,x,mine)=>`<div class="card">${x.photo?`<img src="${esc(x.photo)}" alt="">`:''}<h3>${esc(x.title)}${x.verified?' <small>✔ Verified</small>':''}</h3><div>${esc(x.owner)}</div>
+<div>${esc(x.type)}, ₹${esc(x.rate)} ${esc(x.unit)}</div>${mine&&Date.now()-x.at>5184e6?'<b>60 days old. Still available? Edit and save.</b>':''}${x.booked?`<div>Booked: ${esc(x.booked)}</div>`:''}<div>${esc(x.area)}, ${esc(x.city)} ${esc(x.pin)}</div><div class="row" data-id="${id}">
+${mine?'<button data-do="edit">Edit</button><button data-do="del">Delete</button><button data-do="qr">QR poster</button>':'<button class="go" data-do="call">Call</button><button data-do="wa">WhatsApp</button><button data-do="share">Share</button><button data-do="report">Report</button><button data-do="rate">Rate</button><button data-do="reviews">Reviews</button>'}</div></div>`;
+let items={};
+async function list(mine){
+ const box=$('#list');box.textContent='Loading…';
+ const c=F.collection(db,'rides');
+ const s=await F.getDocs(mine?F.query(c,F.where('uid','==',auth.currentUser.uid)):c);
+ items={};s.forEach(d=>items[d.id]=d.data());
+ const one=new URLSearchParams(location.search).get('id'),max=+$('#max')?.value||0,t=mine?'':$('#t').value,q=mine?'':$('#q').value.trim().toLowerCase();
+ const out=Object.entries(items).filter(([i,x])=>(!one||mine||i==one)&&(!max||+x.rate<=max)&&(!t||x.type==t)&&(!q||(x.area+' '+x.city+' '+x.pin).toLowerCase().includes(q)));
+ box.innerHTML=out.map(([i,x])=>card(i,x,mine)).join('')||'No listings yet. Add the first one.';
+}
+function home(){view.innerHTML=`<h2 class="hero">${tr('Find a ride near you')}</h2><div class="tiles">${TYPES.map(t=>`<button data-type="${t}"><svg viewBox="0 0 24 24">${ICONS[TYPES.indexOf(t)]}</svg><span data-t="${t}">${tr(t)}</span></button>`).join('')}</div>`}
+function inside(t){view.innerHTML=`<select id="t"><option value="">${tr('All types')}</option>${opts}</select><input id="q" placeholder="${tr('Pincode, city or village')}"><input id="max" type="number" placeholder="${tr('Max rate')}"><button class="go" id="find">${tr('Search')}</button><div id="list"></div>`;$('#t').value=t;$('#find').onclick=()=>list();list()}
+function form(id,x={}){
+ view.innerHTML=`<form id="f"><select name="type">${opts}</select><input name="owner" placeholder="Your name" required><input name="title" placeholder="Name / vehicle model" required><input name="rate" type="number" min="1" placeholder="Rate in ₹" required><select name="unit"><option>per day</option><option>per km</option></select>
+<input name="pin" placeholder="Pincode" pattern="[0-9]{6}" required><input name="city" placeholder="City / District" required><input name="state" placeholder="State" required><input name="area" placeholder="Village / Sector / Area / Mohalla" required>
+<input name="booked" placeholder="Booked dates (optional)"><input name="phone" type="tel" pattern="[0-9]{10}" placeholder="Mobile number" required><label>Photo <input type="file" accept="image/*" id="ph"></label>
+<p><label><input type="checkbox" required> My vehicle is commercial (yellow plate) with valid permit and insurance, and the driver has a valid licence. For driver only: I hold a valid licence. I am responsible if this is false.</label></p><button class="go">Save listing</button></form>`;
+ const f=$('#f');for(const k of ['type','title','rate','pin','city','area','booked','owner','unit','state'])if(x[k])f[k].value=x[k];
+ f.pin.onchange=async()=>{try{const r=await(await fetch('https://api.postalpincode.in/pincode/'+f.pin.value)).json();f.city.value=r[0].PostOffice[0].District;f.state.value=r[0].PostOffice[0].State}catch{}};
+ f.onsubmit=async e=>{e.preventDefault();
+  const d={uid:auth.currentUser.uid,photo:x.photo||'',verified:x.verified||false,at:Date.now()};for(const k of ['type','title','rate','pin','city','area','booked','owner','unit','state'])d[k]=f[k].value.trim();
+  const file=$('#ph').files[0];
+  if(file){const b=await createImageBitmap(file),c=document.createElement('canvas'),w=Math.min(700,b.width);c.width=w;c.height=b.height*w/b.width;c.getContext('2d').drawImage(b,0,0,c.width,c.height);d.photo=c.toDataURL('image/jpeg',.6)}
+  const ref=id?F.doc(db,'rides',id):F.doc(F.collection(db,'rides'));
+  await F.setDoc(ref,d);await F.setDoc(F.doc(db,'contacts',ref.id),{uid:d.uid,phone:f.phone.value});
+  log(id?'edit':'add',ref.id);alert('Listing saved');show('mine');
+ };
+ if(id)F.getDoc(F.doc(db,'contacts',id)).then(s=>f.phone.value=s.data()?.phone||'');
+}
+async function show(v){
+ if(v=='home'){home();if(location.search.includes('id='))inside('');return}
+ if(!await login())return;
+ if(v=='add')form();else{view.innerHTML='<div id="list"></div>';list(true)}
+}
+document.onclick=async e=>{
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id=='gear')return $('#menu').classList.toggle('open');
+ if(b.dataset.type)return inside(b.dataset.type);
+ if(b.dataset.v)return show(b.dataset.v);
+ const a=b.dataset.do;if(!a)return;const id=b.parentNode.dataset.id;
+ if(a=='reviews'){const q=await F.getDocs(F.query(F.collection(db,'reviews'),F.where('ride','==',id)));return alert(q.docs.map(d=>d.data().stars+'★ '+d.data().text).join('\n')||'No reviews yet')}
+ if(a=='qr'){const u=encodeURIComponent(location.origin+'/?id='+id);view.innerHTML=`<div class="card" style="text-align:center"><h2>LocoRide</h2><h3>${esc(items[id].title)}</h3><img src="https://api.qrserver.com/v1/create-qr-code/?size=400x400&data=${u}" alt="QR"><p>Scan to contact. Take a screenshot to print.</p></div>`;return}
+ if(a=='share')return navigator.share({title:'LocoRide',text:items[id].title,url:location.origin+'/?id='+id});
+ if(!await login())return;
+ if(a=='rate'){const n=+prompt('Stars 1 to 5');if(n>=1&&n<=5){await F.setDoc(F.doc(db,'reviews',id+'_'+auth.currentUser.uid),{uid:auth.currentUser.uid,ride:id,stars:Math.round(n),text:(prompt('Review')||'').slice(0,200)});alert('Saved')}return}
+ if(a=='edit')return form(id,items[id]);
+ if(a=='del'){if(confirm('Delete this listing?')){await F.deleteDoc(F.doc(db,'contacts',id));await F.deleteDoc(F.doc(db,'rides',id));log('delete',id);list(true)}return}
+ if(a=='report'){const why=prompt('What is wrong with this listing?');if(why){log('report',id+': '+why);alert('Report sent')}return}
+ const p=(await F.getDoc(F.doc(db,'contacts',id))).data().phone;
+ log(a+'-to',items[id].owner+', '+items[id].title+', '+p);
+ location.href=a=='call'?'tel:+91'+p:'https://wa.me/91'+p;
+};
+const K=['Search','Add listing','My listings','All types','Pincode, city or village','Max rate',...TYPES,'Call','Edit','Delete','Share','Report','Rate','Reviews','Save listing','Find a ride near you', 'Your name', 'Name / vehicle model', 'Rate in ₹', 'Pincode', 'City / District', 'State', 'Village / Sector / Area / Mohalla', 'Booked dates (optional)', 'Mobile number'];
+const L={hi:'खोजें|लिस्टिंग जोड़ें|मेरी लिस्टिंग|सभी प्रकार|पिनकोड, शहर या गाँव|अधिकतम रेट|कार / एसयूवी|शादी की गाड़ी|टेम्पो ट्रैवलर / बस|सिर्फ ड्राइवर|कॉल|बदलें|हटाएँ|शेयर|शिकायत|रेटिंग दें|रिव्यू|सेव करें|अपने पास गाड़ी खोजें|आपका नाम|नाम / गाड़ी का मॉडल|रेट ₹ में|पिनकोड|शहर / ज़िला|राज्य|गाँव / सेक्टर / एरिया / मोहल्ला|बुक तारीखें (वैकल्पिक)|मोबाइल नंबर',
+bn:'খুঁজুন|লিস্টিং যোগ করুন|আমার লিস্টিং|সব ধরন|পিনকোড, শহর বা গ্রাম|সর্বোচ্চ ভাড়া|গাড়ি / এসইউভি|বিয়ের গাড়ি|টেম্পো ট্রাভেলার / বাস|শুধু ড্রাইভার|কল|সম্পাদনা|মুছুন|শেয়ার|অভিযোগ|রেটিং দিন|রিভিউ|সেভ করুন|কাছাকাছি গাড়ি খুঁজুন|আপনার নাম|নাম / গাড়ির মডেল|ভাড়া ₹|পিনকোড|শহর / জেলা|রাজ্য|গ্রাম / সেক্টর / এলাকা / মহল্লা|বুক করা তারিখ (ঐচ্ছিক)|মোবাইল নম্বর',
+mr:'शोधा|लिस्टिंग जोडा|माझी लिस्टिंग|सर्व प्रकार|पिनकोड, शहर किंवा गाव|कमाल दर|कार / एसयूव्ही|लग्नाची गाडी|टेम्पो ट्रॅव्हलर / बस|फक्त ड्रायव्हर|कॉल|बदला|हटवा|शेअर|तक्रार|रेटिंग द्या|रिव्ह्यू|सेव्ह करा|जवळची गाडी शोधा|तुमचे नाव|नाव / गाडीचे मॉडेल|दर ₹|पिनकोड|शहर / जिल्हा|राज्य|गाव / सेक्टर / परिसर / मोहल्ला|बुक तारखा (ऐच्छिक)|मोबाइल नंबर',
+ur:'تلاش|لسٹنگ شامل کریں|میری لسٹنگ|تمام اقسام|پن کوڈ، شہر یا گاؤں|زیادہ سے زیادہ ریٹ|کار / ایس یو وی|شادی کی گاڑی|ٹیمپو ٹریولر / بس|صرف ڈرائیور|کال|ترمیم|حذف|شیئر|شکایت|ریٹنگ دیں|ریویو|محفوظ کریں|قریبی گاڑی تلاش کریں|آپ کا نام|نام / گاڑی کا ماڈل|ریٹ ₹|پن کوڈ|شہر / ضلع|ریاست|گاؤں / سیکٹر / علاقہ / محلہ|بک تاریخیں (اختیاری)|موبائل نمبر'};
+var cur=localStorage.lang||'en';
+function tr(k){return L[cur]?.split('|')[K.indexOf(k)]||k}
+const paint=()=>{document.querySelectorAll('[placeholder],[data-t],.hero').forEach(e=>{const p=e.placeholder!==undefined,k=e.dataset.k||(p?e.placeholder:e.textContent);if(K.includes(k)){e.dataset.k=k;const n=tr(k);if(p){if(e.placeholder!=n)e.placeholder=n}else if(e.textContent!=n)e.textContent=n}});document.querySelectorAll('button:not(.tiles button)').forEach(b=>{const k=b.dataset.k||b.textContent;if(K.includes(k)){b.dataset.k=k;const n=tr(k);if(b.textContent!=n)b.textContent=n}})};
+new MutationObserver(paint).observe(document.body,{childList:true,subtree:true});
+const lang=v=>{localStorage.lang=cur=v;$('#lang').value=v;document.dir=v=='ur'?'rtl':'ltr';paint();home()};
+$('#lang').onchange=e=>lang(e.target.value);lang(cur);
+const INSTA='';if(INSTA){$('#insta').href=INSTA;$('#insta').hidden=false}
+$('#shareapp').onclick=()=>navigator.share({title:'LocoRide',url:location.origin});
+$('#erase').onclick=async()=>{if(await login()&&confirm('Send a request to delete your data?')){await log('delete-request');alert('Request sent')}};
+let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('#install').hidden=false});
+$('#install').onclick=()=>ask.prompt();
+navigator.serviceWorker?.register('sw.js');
+const visit=k=>F.addDoc(F.collection(db,'visits'),{k,at:F.serverTimestamp()}).catch(()=>{});
+addEventListener('appinstalled',()=>visit('install'));
+if(!sessionStorage.v){sessionStorage.v=1;visit('visit')}
+show('home').finally(()=>{$('#load').style.opacity=0;setTimeout(()=>$('#load').remove(),400)});
+</script></body></html>

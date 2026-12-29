@@ -1,0 +1,26 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LocoRide Admin</title>
+<style>body{font:15px sans-serif;padding:12px}pre{white-space:pre-wrap;border-bottom:1px solid #ccc}button{padding:10px}</style>
+<h2>LocoRide Admin</h2><button id="in">Sign in with Google</button><div id="out"></div>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+const config={apiKey:"AIzaSyAGVNMOClbuaHsimYTTX1hLsNqlmoieAr4",authDomain:"locoride-feec3.firebaseapp.com",projectId:"locoride-feec3",storageBucket:"locoride-feec3.firebasestorage.app",messagingSenderId:"304721597149",appId:"1:304721597149:web:709694cb96f80add930134"};
+const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
+const out=document.querySelector('#out');
+const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;out.append(e);return e};
+document.querySelector('#in').onclick=async()=>{
+ const {user}=await A.signInWithPopup(auth,new A.GoogleAuthProvider());out.textContent='';
+ const get=async n=>(await F.getDocs(F.collection(db,n))).docs.map(d=>({id:d.id,...d.data()}));
+ const when=x=>x.at?.toDate().toLocaleString('en-IN')||'';
+ try{
+  const [logs,cons,vis,rides]=await Promise.all(['logs','consents','visits','rides'].map(get));
+  add('h3',`Visits ${vis.filter(v=>v.k=='visit').length}, installs ${vis.filter(v=>v.k=='install').length}, listings ${rides.length}`);
+  add('h3','Listings');rides.forEach(x=>{add('pre',`${x.title} | ${x.type} | ${x.city} ${x.pin}`);
+   add('button',x.verified?'Remove verified':'Verify').onclick=async()=>{await F.updateDoc(F.doc(db,'rides',x.id),{verified:!x.verified});alert('Done')};
+   add('button','Delete').onclick=async()=>{if(confirm('Delete '+x.title+'?')){await F.deleteDoc(F.doc(db,'contacts',x.id));await F.deleteDoc(F.doc(db,'rides',x.id));alert('Deleted')}}});
+  const show=(h,a)=>{add('h3',h);a.sort((p,q)=>q.at-p.at).forEach(x=>add('pre',`${when(x)} | ${x.email} | ${x.action||'agreed v'+x.version} ${x.info||''}`))};
+  show('Who contacted whom',logs.filter(l=>l.action.endsWith('-to')));show('Activity and reports',logs);show('Agreements',cons);
+ }catch{add('p','Not an admin yet. In Firestore create collection "admins" with document ID: '+user.uid)}
+};
+</script>
