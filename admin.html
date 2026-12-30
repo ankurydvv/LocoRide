@@ -1,30 +1,28 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LocoRide Admin</title>
 <link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="admin.webmanifest"><meta name="theme-color" content="#0b2447">
-<style>
-:root{--bg:#f3f6fb;--card:#fff;--ink:#0f1b30;--mut:#64748b;--line:#e2e8f0;--blue:#1565c0;--or:#f26a21}
-*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
-header{background:linear-gradient(120deg,#0b2447,#1565c0);color:#fff;padding:18px 16px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:20px}header b i{color:#ff9a5c;font-style:normal}header small{display:block;opacity:.75}
-.wrap{max-width:900px;margin:auto;padding:14px 14px 90px}
-input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line)}input{width:100%;margin:5px 0;background:#fff}
-button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;margin:6px 6px 0 0}
-button.s{background:#fff;color:var(--blue)}button.on{background:var(--blue);color:#fff}button.d{background:#fff;color:#b3261e;border-color:#f1c4c0}
-.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;overflow-wrap:anywhere;box-shadow:0 2px 8px #0f1b300d}
-.bad{border-left:5px solid #b3261e}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
-.g .c{margin:0;border-top:3px solid var(--or)}.g b{display:block;font-size:26px}.g span,.m{color:var(--mut);font-size:13px}
-.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}.bar span{width:90px}.bar i{height:10px;border-radius:5px;background:var(--blue)}
-.tag{font-size:12px;padding:3px 8px;border-radius:99px;background:#e8f1fd;color:var(--blue)}
-nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
-nav button{flex:1;margin:0;background:none;border:0;color:var(--mut);font-size:13px;padding:10px 2px}nav button.on{background:#e8f1fd;color:var(--blue)}
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Hind:wght@400;500;600&display=swap" rel="stylesheet"><style>
+:root{--g:#ffffff17;--rim:#ffffff38;--gold:#e4c47c}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:#fff;font-family:Hind,sans-serif;background:radial-gradient(circle at 10% 0,#7b5cff 0,transparent 45%),radial-gradient(circle at 100% 40%,#1f8fb5 0,transparent 45%),radial-gradient(circle at 20% 100%,#a23f7a 0,transparent 45%),#17123a;background-attachment:fixed}
+header,nav,.c{background:var(--g);border:1px solid var(--rim);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);box-shadow:inset 0 1px #ffffff40,0 12px 30px #0004}
+header{margin:10px;border-radius:24px;padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+header b{font:800 24px 'Baloo 2'}header b i{color:var(--gold);font-style:normal}header small{display:block;opacity:.7}
+.wrap{max-width:900px;margin:auto;padding:0 12px 100px}.c{border-radius:22px;padding:14px;margin:10px 0;overflow-wrap:anywhere}
+input,button{font:inherit;padding:10px 14px;border-radius:14px;border:1px solid var(--rim);background:var(--g);color:#fff}input{width:100%;margin:5px 0}input::placeholder{color:#fffa}
+button{font-weight:600;margin:6px 6px 0 0}button.on,#go{background:var(--gold);color:#241a52}button.d{color:#ffb4ae}
+.bad{border-color:#ff8a80}.g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.g .c{margin:0}.g b{display:block;font:800 30px 'Baloo 2';color:var(--gold)}.g span,.m{color:#d3cdf0;font-size:13px}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}.bar span{width:90px}.bar i{height:10px;border-radius:5px;background:var(--gold)}
+.tag{font-size:12px;padding:3px 9px;border-radius:99px;background:#ffffff26}summary{margin-top:8px;color:var(--gold)}
+nav{position:fixed;bottom:8px;left:8px;right:8px;display:flex;border-radius:24px;padding:6px}nav button{flex:1;margin:0;border:0;background:none;font-size:12px;padding:10px 2px}nav button.on{background:var(--gold)}
 #main,.p{display:none}.p.on{display:block}</style></head><body>
-<header><div><b>Loco<i>Need</i></b><small>Admin Console</small></div><button id="out" class="s">Logout</button></header>
+<header><div><b>Loco<i>Ride</i></b><small>Admin Console</small></div><button id="out" class="s">Logout</button></header>
 <div class="wrap"><div id="login" class="c"><h3>Sign in</h3><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button id="go">Login</button></div>
 <p id="msg" class="m"></p><div id="main">
 <section class="p on" id="p0"><div class="g" id="stats"></div><div class="c"><b>Visits, last 7 days</b><div id="week"></div></div><div class="c"><b>Listings by category</b><div id="cats"></div></div></section>
 <section class="p" id="p1"><input id="q" placeholder="Search by name, number or area"><div><button class="s on" data-fl="all">All</button><button class="s" data-fl="rep">Reported</button><button class="s" data-fl="un">Not verified</button></div><div id="list"></div></section>
 <section class="p" id="p2"><input id="aq" placeholder="Search email, name or listing"><div id="feed"></div></section>
-<section class="p" id="p3"><div class="c"><b>Download records</b><br><button id="csv">Listings (CSV)</button><button id="agr">Agreements (CSV)</button><button id="act">Activity (CSV)</button></div></section>
-<nav><button class="on" data-tab="0">Dashboard</button><button data-tab="1">Listings</button><button data-tab="2">Activity</button><button data-tab="3">Export</button></nav></div></div>
+<section class="p" id="p4"><input id="uq" placeholder="Search name, email or phone"><div id="people"></div></section>
+<section class="p" id="p3"><div class="c"><b>Download records</b><br><button id="csv">Listings (CSV)</button><button id="agr">Agreements (CSV)</button><button id="act">Activity (CSV)</button><button id="ppl">Users and listers (CSV)</button></div></section>
+<nav><button class="on" data-tab="0">Dashboard</button><button data-tab="1">Listings</button><button data-tab="4">People</button><button data-tab="2">Activity</button><button data-tab="3">Export</button></nav></div></div>
 <script type="module">
 import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
@@ -38,6 +36,16 @@ function of(a,id){return a.filter(function(x){return x.shop===id})}
 var F=[["name","Name",50],["area","Village / Area",60],["city","City",60],["dist","District",60],["state","State",60],["pin","Pincode",6],["note","Note",90]];
 var FL="all",AL=null;
 function bars(a){var m=Math.max.apply(null,a.map(function(x){return x[1]}).concat(1));return a.map(function(x){return'<div class="bar"><span>'+esc(x[0])+'</span><i style="width:'+(x[1]/m*55)+'%"></i>'+x[1]+'</div>'}).join("")}
+var K=[];
+function tm(c){return c.at&&c.at.seconds?c.at.seconds*1000:0}
+function line(c){return"<br>"+esc(when(c))+" · <b>"+esc(c.type||"agreed: "+c.action)+"</b> "+esc(c.shopName||"")}
+function persons(){var m={};function p(u){return m[u]||(m[u]={uid:u,name:"",email:"",phone:"",h:[],l:[],t:0})}
+  (AL||[]).concat(K).forEach(function(c){var x=p(c.uid);x.name=x.name||c.name;x.email=x.email||c.email;x.phone=x.phone||c.phone;x.h.push(c);x.t=Math.max(x.t,tm(c))});
+  S.forEach(function(s){var x=p(s.owner||s.id);x.name=x.name||s.name;x.phone=x.phone||s.phone;x.l.push(s);x.t=Math.max(x.t,s.at||0)});
+  return Object.values(m).sort(function(a,b){return b.t-a.t})}
+function people(){var q=$("uq").value.toLowerCase();$("people").innerHTML=persons().filter(function(x){return[x.name,x.email,x.phone].join(" ").toLowerCase().includes(q)}).slice(0,200).map(function(x){x.h.sort(function(a,b){return tm(b)-tm(a)});
+  return'<div class="c"><b>'+esc(x.name||"Guest")+'</b> <span class="tag">'+(x.l.length?"Lister":"User")+'</span><div class="m">'+esc(x.email)+" "+esc(x.phone)+x.l.map(function(s){return"<br>Listing: "+esc(s.name)+" ("+esc(s.cat)+")"}).join("")+'<details><summary>History ('+x.h.length+')</summary>'+x.h.map(line).join("")+'</details></div></div>'}).join("")||'<p class="m">No records.</p>'}
+$("uq").oninput=people;
 function draw(){
   var q=$("q").value.toLowerCase();
   $("stats").innerHTML=[["Listings",S.length],["Verified",S.filter(function(s){return s.ver}).length],["Visitors today",VT],["Total visits",VA],["Call taps",C.length],["Reviews",V.length],["Reports",R.length]].map(function(x){return'<div class="c"><b>'+esc(x[1])+'</b><span>'+x[0]+'</span></div>'}).join("");
@@ -46,20 +54,21 @@ function draw(){
   S.sort(function(a,b){return of(R,b.id).length-of(R,a.id).length||(b.at||0)-(a.at||0)});
   $("list").innerHTML=S.filter(function(s){if(FL==="rep"&&!of(R,s.id).length)return false;if(FL==="un"&&s.ver)return false;return[s.name,s.phone,s.area,s.city,s.dist,s.pin,s.cat].join(" ").toLowerCase().includes(q)}).map(function(s){
     var r=of(R,s.id).length;
-    return'<div class="c'+(r?" bad":"")+'"><b>'+esc(s.name)+'</b> <span class="tag">'+esc(s.cat)+'</span>'+(s.ver?' <span class="tag">Verified</span>':'')+"<br>"+esc(s.phone)+'<div class="m">'+esc([s.area,s.city,s.dist,s.state,s.pin].filter(Boolean).join(", "))+"<br>"+esc(s.note)+"<br>Added "+date(s.at)+" | Call taps "+of(C,s.id).length+" | Reports "+r+of(V,s.id).map(function(v){return"<br>Rating "+esc(v.stars)+" "+esc(v.text)}).join("")+'</div><button data-ver="'+esc(s.id)+'">'+(s.ver?"Remove verified":"Verify")+'</button><button class="s" data-edit="'+esc(s.id)+'">Edit</button><button class="d" data-id="'+esc(s.id)+'">Delete</button></div>'}).join("")||'<p class="m">No listings found.</p>';
+    return'<div class="c'+(r?" bad":"")+'"><b>'+esc(s.name)+'</b> <span class="tag">'+esc(s.cat)+'</span>'+(s.ver?' <span class="tag">Verified</span>':'')+"<br>"+esc(s.phone)+'<div class="m">'+esc([s.area,s.city,s.dist,s.state,s.pin].filter(Boolean).join(", "))+"<br>"+esc(s.note)+"<br>Booked: "+esc((s.booked||[]).join(", ")||"none")+"<br>Added "+date(s.at)+" | Call taps "+of(C,s.id).length+" | Reports "+r+of(V,s.id).map(function(v){return"<br>Rating "+esc(v.stars)+" "+esc(v.text)}).join("")+'<details><summary>Who contacted / history</summary>'+(AL||[]).filter(function(c){return c.shop===s.id}).map(function(c){return"<br>"+esc(when(c))+" · "+esc(c.type)+" · "+esc(c.name)+" "+esc(c.email)}).join("")+'</details></div><button data-ver="'+esc(s.id)+'">'+(s.ver?"Remove verified":"Verify")+'</button><button class="s" data-edit="'+esc(s.id)+'">Edit</button><button class="d" data-id="'+esc(s.id)+'">Delete</button></div>'}).join("")||'<p class="m">No listings found.</p>';
 }
-function when(c){return c.at&&c.at.toDate?c.at.toDate().toLocaleString("en-IN"):""}
+function when(c){return tm(c)?new Date(tm(c)).toLocaleString("en-IN"):""}
 function feed(){var q=$("aq").value.toLowerCase();$("feed").innerHTML=(AL||[]).filter(function(c){return[c.email,c.name,c.shopName,c.type].join(" ").toLowerCase().includes(q)}).slice(0,100).map(function(c){return'<div class="c"><span class="tag">'+esc(c.type)+'</span> <b>'+esc(c.shopName)+'</b><div class="m">'+esc(c.name)+" "+esc(c.email)+"<br>"+esc(when(c))+"</div></div>"}).join("")||'<p class="m">No activity found.</p>'}
 async function week(){try{var a=[];for(var i=6;i>=0;i--){var d=new Date(Date.now()-i*864e5);a.push([d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}),(await getCountFromServer(query(collection(fs,"visits"),where("day","==",d.toLocaleDateString("en-CA"))))).data().count])}$("week").innerHTML=bars(a)}catch(x){$("week").textContent="Not available: "+x.code}}
 document.querySelector("nav").onclick=async function(e){var b=e.target.closest("[data-tab]");if(!b)return;
   document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll(".p").forEach(function(x){x.classList.toggle("on",x.id==="p"+b.dataset.tab)});
+  if(b.dataset.tab==="4")people();
   if(b.dataset.tab==="2"){try{AL=await get("activity");AL.sort(function(x,y){return(y.at?y.at.seconds:0)-(x.at?x.at.seconds:0)});feed()}catch(x){$("feed").textContent="Could not read activity: "+x.code}}};
 document.querySelectorAll("[data-fl]").forEach(function(b){b.onclick=function(){FL=b.dataset.fl;document.querySelectorAll("[data-fl]").forEach(function(x){x.classList.toggle("on",x===b)});draw()}});
 $("aq").oninput=feed;
 async function load(){
   $("msg").textContent="Loading...";
   try{await getDocs(collection(fs,"admins"));S=await get("shops");V=await get("reviews");R=await get("reports");
-    try{var v=collection(fs,"visits");VA=(await getCountFromServer(v)).data().count;VT=(await getCountFromServer(query(v,where("day","==",new Date().toLocaleDateString("en-CA"))))).data().count;C=await get("calls")}catch(x){VT=VA="publish rules"}$("main").style.display="block";$("msg").textContent="";draw();week()}
+    try{var v=collection(fs,"visits");VA=(await getCountFromServer(v)).data().count;VT=(await getCountFromServer(query(v,where("day","==",new Date().toLocaleDateString("en-CA"))))).data().count;C=await get("calls")}catch(x){VT=VA="publish rules"}try{AL=await get("activity");AL.sort(function(x,y){return tm(y)-tm(x)});K=await get("consents")}catch(x){alert("Records not readable: "+x.code)}$("main").style.display="block";$("msg").textContent="";draw();feed();people();week()}
   catch(e){$("msg").textContent="No permission. Your UID: "+au.currentUser.uid+" ("+e.code+")";$("main").style.display="none"}
 }
 onAuthStateChanged(au,function(u){$("login").style.display=u?"none":"block";if(u)load();else{$("main").style.display="none";$("list").innerHTML=""}});
@@ -89,6 +98,9 @@ $("list").onclick=async function(e){
   try{for(var p of[["reviews",of(V,id)],["reports",of(R,id)]])for(var x of p[1])await deleteDoc(doc(fs,p[0],x.id));await deleteDoc(doc(fs,"shops",id));load()}
   catch(x){$("msg").textContent="Delete failed: "+x.code}
 };
+$("ppl").onclick=function(){var q=function(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  var rows=[["Type","Name","Email","Phone","Listings","Records","Last seen","User ID"]].concat(persons().map(function(x){return[x.l.length?"Lister":"User",x.name,x.email,x.phone,x.l.map(function(s){return s.name}).join("; "),x.h.length,x.t?new Date(x.t).toLocaleString("en-IN"):"",x.uid]}));
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(function(r){return r.map(q).join(",")}).join("\n")],{type:"text/csv"}));a.download="locoride-people.csv";a.click()};
 $("csv").onclick=function(){
   var k=["name","phone","cat","area","city","dist","state","pin","time","rate","note"];
   function cell(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}

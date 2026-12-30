@@ -569,7 +569,7 @@ document.addEventListener("click",async function(e){
   if(b.dataset.m){bm.setMonth(bm.getMonth()+ +b.dataset.m);var f=new Date();f.setDate(1);f.setHours(0,0,0,0);if(bm<f)bm=new Date(f);draw()}
   else if(b.dataset.d&&bown){var i=bsel.indexOf(b.dataset.d);if(i>-1)bsel.splice(i,1);else bsel.push(b.dataset.d);draw()}
   else if(b.dataset.s){var sh2=shops.filter(function(x){return x.id===bid})[0],n=iso(new Date()),list=bsel.filter(function(x){return x>=n}).sort();
-    try{if(db&&!local&&bid.charAt(0)!=="l")await db.doc("shops/"+bid).update({booked:list});sh2.booked=list;if(local||bid.charAt(0)==="l")sv("mm-shops",shops);cal.classList.remove("open");render();toast(t("t_saved"))}
+    try{if(db&&!local&&bid.charAt(0)!=="l")await db.doc("shops/"+bid).update({booked:list});sh2.booked=list;if(window.acc)window.acc.record("booking_update",bid,sh2.name);if(local||bid.charAt(0)==="l")sv("mm-shops",shops);cal.classList.remove("open");render();toast(t("t_saved"))}
     catch(x){toast("Save nahi hua: "+(x.code||x.message))}}
 });
 var dp=null;
