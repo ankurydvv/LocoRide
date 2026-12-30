@@ -1,26 +1,114 @@
-<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LocoRide Admin</title>
-<style>body{font:15px sans-serif;padding:12px}pre{white-space:pre-wrap;border-bottom:1px solid #ccc}button{padding:10px}</style>
-<h2>LocoRide Admin</h2><button id="in">Sign in with Google</button><div id="out"></div>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>LocoRide Admin</title>
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="admin.webmanifest"><meta name="theme-color" content="#0b2447">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#0f1b30;--mut:#64748b;--line:#e2e8f0;--blue:#1565c0;--or:#f26a21}
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;margin:0;background:var(--bg);color:var(--ink)}
+header{background:linear-gradient(120deg,#0b2447,#1565c0);color:#fff;padding:18px 16px;display:flex;justify-content:space-between;align-items:center}
+header b{font-size:20px}header b i{color:#ff9a5c;font-style:normal}header small{display:block;opacity:.75}
+.wrap{max-width:900px;margin:auto;padding:14px 14px 90px}
+input,button{font:inherit;padding:10px 14px;border-radius:10px;border:1px solid var(--line)}input{width:100%;margin:5px 0;background:#fff}
+button{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:600;margin:6px 6px 0 0}
+button.s{background:#fff;color:var(--blue)}button.on{background:var(--blue);color:#fff}button.d{background:#fff;color:#b3261e;border-color:#f1c4c0}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0;overflow-wrap:anywhere;box-shadow:0 2px 8px #0f1b300d}
+.bad{border-left:5px solid #b3261e}.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+.g .c{margin:0;border-top:3px solid var(--or)}.g b{display:block;font-size:26px}.g span,.m{color:var(--mut);font-size:13px}
+.bar{display:flex;align-items:center;gap:8px;font-size:13px;margin:7px 0}.bar span{width:90px}.bar i{height:10px;border-radius:5px;background:var(--blue)}
+.tag{font-size:12px;padding:3px 8px;border-radius:99px;background:#e8f1fd;color:var(--blue)}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#fff;border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom))}
+nav button{flex:1;margin:0;background:none;border:0;color:var(--mut);font-size:13px;padding:10px 2px}nav button.on{background:#e8f1fd;color:var(--blue)}
+#main,.p{display:none}.p.on{display:block}</style></head><body>
+<header><div><b>Loco<i>Need</i></b><small>Admin Console</small></div><button id="out" class="s">Logout</button></header>
+<div class="wrap"><div id="login" class="c"><h3>Sign in</h3><input id="em" type="email" placeholder="Admin email"><input id="pw" type="password" placeholder="Password"><button id="go">Login</button></div>
+<p id="msg" class="m"></p><div id="main">
+<section class="p on" id="p0"><div class="g" id="stats"></div><div class="c"><b>Visits, last 7 days</b><div id="week"></div></div><div class="c"><b>Listings by category</b><div id="cats"></div></div></section>
+<section class="p" id="p1"><input id="q" placeholder="Search by name, number or area"><div><button class="s on" data-fl="all">All</button><button class="s" data-fl="rep">Reported</button><button class="s" data-fl="un">Not verified</button></div><div id="list"></div></section>
+<section class="p" id="p2"><input id="aq" placeholder="Search email, name or listing"><div id="feed"></div></section>
+<section class="p" id="p3"><div class="c"><b>Download records</b><br><button id="csv">Listings (CSV)</button><button id="agr">Agreements (CSV)</button><button id="act">Activity (CSV)</button></div></section>
+<nav><button class="on" data-tab="0">Dashboard</button><button data-tab="1">Listings</button><button data-tab="2">Activity</button><button data-tab="3">Export</button></nav></div></div>
 <script type="module">
-import {initializeApp} from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import * as A from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-import * as F from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-const config={apiKey:"AIzaSyAGVNMOClbuaHsimYTTX1hLsNqlmoieAr4",authDomain:"locoride-feec3.firebaseapp.com",projectId:"locoride-feec3",storageBucket:"locoride-feec3.firebasestorage.app",messagingSenderId:"304721597149",appId:"1:304721597149:web:709694cb96f80add930134"};
-const app=initializeApp(config),auth=A.getAuth(app),db=F.getFirestore(app);
-const out=document.querySelector('#out');
-const add=(tag,t)=>{const e=document.createElement(tag);e.textContent=t;out.append(e);return e};
-document.querySelector('#in').onclick=async()=>{
- const {user}=await A.signInWithPopup(auth,new A.GoogleAuthProvider());out.textContent='';
- const get=async n=>(await F.getDocs(F.collection(db,n))).docs.map(d=>({id:d.id,...d.data()}));
- const when=x=>x.at?.toDate().toLocaleString('en-IN')||'';
- try{
-  const [logs,cons,vis,rides]=await Promise.all(['logs','consents','visits','rides'].map(get));
-  add('h3',`Visits ${vis.filter(v=>v.k=='visit').length}, installs ${vis.filter(v=>v.k=='install').length}, listings ${rides.length}`);
-  add('h3','Listings');rides.forEach(x=>{add('pre',`${x.title} | ${x.type} | ${x.city} ${x.pin}`);
-   add('button',x.verified?'Remove verified':'Verify').onclick=async()=>{await F.updateDoc(F.doc(db,'rides',x.id),{verified:!x.verified});alert('Done')};
-   add('button','Delete').onclick=async()=>{if(confirm('Delete '+x.title+'?')){await F.deleteDoc(F.doc(db,'contacts',x.id));await F.deleteDoc(F.doc(db,'rides',x.id));alert('Deleted')}}});
-  const show=(h,a)=>{add('h3',h);a.sort((p,q)=>q.at-p.at).forEach(x=>add('pre',`${when(x)} | ${x.email} | ${x.action||'agreed v'+x.version} ${x.info||''}`))};
-  show('Who contacted whom',logs.filter(l=>l.action.endsWith('-to')));show('Activity and reports',logs);show('Agreements',cons);
- }catch{add('p','Not an admin yet. In Firestore create collection "admins" with document ID: '+user.uid)}
+import{initializeApp}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import{getAuth,signInWithEmailAndPassword,signOut,onAuthStateChanged}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import{getFirestore,collection,getDocs,doc,deleteDoc,updateDoc,query,where,getCountFromServer}from"https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+var app=initializeApp({apiKey:"AIzaSyAGVNMOClbuaHsimYTTX1hLsNqlmoieAr4",authDomain:"locoride-feec3.firebaseapp.com",projectId:"locoride-feec3",appId:"1:304721597149:web:709694cb96f80add930134"},"admin");
+var au=getAuth(app),fs=getFirestore(app),$=function(i){return document.getElementById(i)},S=[],V=[],R=[],C=[],VT="-",VA="-";
+function esc(v){return String(v==null?"":v).replace(/[&<>"']/g,function(c){return"&#"+c.charCodeAt(0)+";"})}
+function date(a){return a?new Date(a).toLocaleDateString("en-IN"):"-"}
+async function get(n){return(await getDocs(collection(fs,n))).docs.map(function(d){return Object.assign({},d.data(),{id:d.id})})}
+function of(a,id){return a.filter(function(x){return x.shop===id})}
+var F=[["name","Name",50],["area","Village / Area",60],["city","City",60],["dist","District",60],["state","State",60],["pin","Pincode",6],["note","Note",90]];
+var FL="all",AL=null;
+function bars(a){var m=Math.max.apply(null,a.map(function(x){return x[1]}).concat(1));return a.map(function(x){return'<div class="bar"><span>'+esc(x[0])+'</span><i style="width:'+(x[1]/m*55)+'%"></i>'+x[1]+'</div>'}).join("")}
+function draw(){
+  var q=$("q").value.toLowerCase();
+  $("stats").innerHTML=[["Listings",S.length],["Verified",S.filter(function(s){return s.ver}).length],["Visitors today",VT],["Total visits",VA],["Call taps",C.length],["Reviews",V.length],["Reports",R.length]].map(function(x){return'<div class="c"><b>'+esc(x[1])+'</b><span>'+x[0]+'</span></div>'}).join("");
+  var k={};S.forEach(function(s){k[s.cat]=(k[s.cat]||0)+1});
+  $("cats").innerHTML=bars(Object.keys(k).map(function(n){return[n,k[n]]}).sort(function(a,b){return b[1]-a[1]}));
+  S.sort(function(a,b){return of(R,b.id).length-of(R,a.id).length||(b.at||0)-(a.at||0)});
+  $("list").innerHTML=S.filter(function(s){if(FL==="rep"&&!of(R,s.id).length)return false;if(FL==="un"&&s.ver)return false;return[s.name,s.phone,s.area,s.city,s.dist,s.pin,s.cat].join(" ").toLowerCase().includes(q)}).map(function(s){
+    var r=of(R,s.id).length;
+    return'<div class="c'+(r?" bad":"")+'"><b>'+esc(s.name)+'</b> <span class="tag">'+esc(s.cat)+'</span>'+(s.ver?' <span class="tag">Verified</span>':'')+"<br>"+esc(s.phone)+'<div class="m">'+esc([s.area,s.city,s.dist,s.state,s.pin].filter(Boolean).join(", "))+"<br>"+esc(s.note)+"<br>Added "+date(s.at)+" | Call taps "+of(C,s.id).length+" | Reports "+r+of(V,s.id).map(function(v){return"<br>Rating "+esc(v.stars)+" "+esc(v.text)}).join("")+'</div><button data-ver="'+esc(s.id)+'">'+(s.ver?"Remove verified":"Verify")+'</button><button class="s" data-edit="'+esc(s.id)+'">Edit</button><button class="d" data-id="'+esc(s.id)+'">Delete</button></div>'}).join("")||'<p class="m">No listings found.</p>';
+}
+function when(c){return c.at&&c.at.toDate?c.at.toDate().toLocaleString("en-IN"):""}
+function feed(){var q=$("aq").value.toLowerCase();$("feed").innerHTML=(AL||[]).filter(function(c){return[c.email,c.name,c.shopName,c.type].join(" ").toLowerCase().includes(q)}).slice(0,100).map(function(c){return'<div class="c"><span class="tag">'+esc(c.type)+'</span> <b>'+esc(c.shopName)+'</b><div class="m">'+esc(c.name)+" "+esc(c.email)+"<br>"+esc(when(c))+"</div></div>"}).join("")||'<p class="m">No activity found.</p>'}
+async function week(){try{var a=[];for(var i=6;i>=0;i--){var d=new Date(Date.now()-i*864e5);a.push([d.toLocaleDateString("en-IN",{day:"numeric",month:"short"}),(await getCountFromServer(query(collection(fs,"visits"),where("day","==",d.toLocaleDateString("en-CA"))))).data().count])}$("week").innerHTML=bars(a)}catch(x){$("week").textContent="Not available: "+x.code}}
+document.querySelector("nav").onclick=async function(e){var b=e.target.closest("[data-tab]");if(!b)return;
+  document.querySelectorAll("nav button").forEach(function(x){x.classList.toggle("on",x===b)});document.querySelectorAll(".p").forEach(function(x){x.classList.toggle("on",x.id==="p"+b.dataset.tab)});
+  if(b.dataset.tab==="2"){try{AL=await get("activity");AL.sort(function(x,y){return(y.at?y.at.seconds:0)-(x.at?x.at.seconds:0)});feed()}catch(x){$("feed").textContent="Could not read activity: "+x.code}}};
+document.querySelectorAll("[data-fl]").forEach(function(b){b.onclick=function(){FL=b.dataset.fl;document.querySelectorAll("[data-fl]").forEach(function(x){x.classList.toggle("on",x===b)});draw()}});
+$("aq").oninput=feed;
+async function load(){
+  $("msg").textContent="Loading...";
+  try{await getDocs(collection(fs,"admins"));S=await get("shops");V=await get("reviews");R=await get("reports");
+    try{var v=collection(fs,"visits");VA=(await getCountFromServer(v)).data().count;VT=(await getCountFromServer(query(v,where("day","==",new Date().toLocaleDateString("en-CA"))))).data().count;C=await get("calls")}catch(x){VT=VA="publish rules"}$("main").style.display="block";$("msg").textContent="";draw();week()}
+  catch(e){$("msg").textContent="No permission. Your UID: "+au.currentUser.uid+" ("+e.code+")";$("main").style.display="none"}
+}
+onAuthStateChanged(au,function(u){$("login").style.display=u?"none":"block";if(u)load();else{$("main").style.display="none";$("list").innerHTML=""}});
+$("go").onclick=function(){$("msg").textContent="";signInWithEmailAndPassword(au,$("em").value.trim(),$("pw").value).catch(function(e){$("msg").textContent="Login failed: "+e.code})};
+$("out").style.display="none";onAuthStateChanged(au,function(u){$("out").style.display=u?"block":"none"});
+$("out").onclick=function(){signOut(au);$("msg").textContent=""};
+$("q").oninput=draw;
+$("list").onclick=async function(e){
+  var ed=e.target.closest("[data-edit]");
+  if(ed){var es=S.find(function(x){return x.id===ed.dataset.edit});
+    ed.parentNode.innerHTML=F.map(function(f){return'<label>'+f[1]+'<input data-f="'+f[0]+'" maxlength="'+f[2]+'" value="'+esc(es[f[0]])+'"></label>'}).join("")+'<button data-save="'+esc(es.id)+'">Save</button><button data-cancel="1">Cancel</button>';return}
+  if(e.target.closest("[data-cancel]")){draw();return}
+  var sv=e.target.closest("[data-save]");
+  if(sv){var u={};sv.parentNode.querySelectorAll("[data-f]").forEach(function(i){u[i.dataset.f]=i.value.trim()});
+    if(u.name.length<2||u.area.length<2||(u.pin&&!/^[1-9][0-9]{5}$/.test(u.pin))){alert("Name and address need at least 2 characters, pincode must be 6 digits.");return}
+    try{await updateDoc(doc(fs,"shops",sv.dataset.save),u);Object.assign(S.find(function(x){return x.id===sv.dataset.save}),u);draw()}
+    catch(x){alert("Could not save: "+x.code+". Publish the rules.")}
+    return}
+  var v=e.target.closest("[data-ver]");
+  if(v){var sh=S.find(function(x){return x.id===v.dataset.ver});
+    try{await updateDoc(doc(fs,"shops",sh.id),{ver:!sh.ver});sh.ver=!sh.ver;draw()}
+    catch(x){$("msg").textContent="Verify failed: "+x.code;alert("Verify failed. Publish the rules.")}
+    return}
+  var b=e.target.closest("[data-id]");if(!b)return;
+  if(!b.dataset.ok){b.dataset.ok=1;b.textContent="Sure? Tap again";return}
+  var id=b.dataset.id;
+  try{for(var p of[["reviews",of(V,id)],["reports",of(R,id)]])for(var x of p[1])await deleteDoc(doc(fs,p[0],x.id));await deleteDoc(doc(fs,"shops",id));load()}
+  catch(x){$("msg").textContent="Delete failed: "+x.code}
 };
-</script>
+$("csv").onclick=function(){
+  var k=["name","phone","cat","area","city","dist","state","pin","time","rate","note"];
+  function cell(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'}
+  var rows=[k.concat("added","reviews","reports","call_taps")].concat(S.map(function(s){return k.map(function(n){return s[n]}).concat(date(s.at),of(V,s.id).length,of(R,s.id).length,of(C,s.id).length)}));
+  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(function(r){return r.map(cell).join(",")}).join("\n")],{type:"text/csv"}));a.download="LocoRide-record.csv";a.click();
+};
+$("agr").onclick=async function(){
+  try{var L=await get("consents");
+    var q=function(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+    var rows=[["Date and time","Phone","Name","Action","Terms version","User ID","Terms","Email"]].concat(L.map(function(c){return[c.at&&c.at.toDate?c.at.toDate().toLocaleString("en-IN"):"",c.phone,c.name,c.action,c.ver,c.uid,c.terms,c.email]}));
+    var l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(function(r){return r.map(q).join(",")}).join("\n")],{type:"text/csv"}));l.download="locoride-agreements.csv";l.click();
+    $("msg").textContent=L.length+" agreement records downloaded";
+  }catch(x){$("msg").textContent="Could not read agreements: "+x.code+". Publish the rules."}
+};
+$("act").onclick=async function(){
+  try{var L=await get("activity");L.sort(function(x,y){return(y.at?y.at.seconds:0)-(x.at?x.at.seconds:0)});
+    var q=function(v){v=String(v==null?"":v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+    var rows=[["Date and time","Email","Name","Action","Listing","Listing ID","User ID"]].concat(L.map(function(c){return[c.at&&c.at.toDate?c.at.toDate().toLocaleString("en-IN"):"",c.email,c.name,c.type,c.shopName,c.shop,c.uid]}));
+    var l=document.createElement("a");l.href=URL.createObjectURL(new Blob(["\ufeff"+rows.map(function(r){return r.map(q).join(",")}).join("\n")],{type:"text/csv"}));l.download="locoride-activity.csv";l.click();
+    $("msg").textContent=L.length+" activity records downloaded";
+  }catch(x){$("msg").textContent="Could not read activity: "+x.code+". Publish the rules."}
+};
+</script></body></html>
