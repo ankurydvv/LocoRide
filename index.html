@@ -154,7 +154,7 @@ button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
     <div id="gt" style="display:none"></div>
     <p style="margin-top:12px" data-i="sub"></p>
     <button id="inst" type="button" hidden data-i="install" style="margin-top:10px;background:#fff;color:#12261f;border-radius:12px;padding:8px 14px;font-weight:600"></button>
-  <div class="hero"><h2>Your journey<br>starts nearby</h2><p>Cars, tractors and drivers from your area</p><div class="road"><i></i><span><i class="fa-solid fa-car-side"></i></span><b class="fa-solid fa-location-dot"></b></div></div>
+  <div class="hero"><h2>Your journey<br>starts nearby</h2><p>Cars, tractors and drivers from your area</p><div id="rd" aria-hidden="true"><i class="fa-solid fa-car-side fw" style="color:#e4c47c;animation-duration:9s;animation-delay:0s"></i><i class="fa-solid fa-truck fw" style="color:#7ec8ff;animation-duration:15s;animation-delay:-6s"></i><i class="fa-solid fa-tractor rv" style="color:#8fe3a0;animation-duration:21s;animation-delay:-13s"></i><i class="fa-solid fa-motorcycle rv" style="color:#ff9d8a;animation-duration:7s;animation-delay:-3s"></i></div></div>
   </header>
   <section class="find">
     <div class="sbar"><i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i><input class="in" id="area" data-ip="ph_area" aria-label="Area" autocomplete="off"><button type="button" id="mic" aria-label="Voice search" hidden><i class="fa-solid fa-microphone"></i></button></div>
@@ -654,18 +654,16 @@ body{background:radial-gradient(circle at 8% 18%,rgba(124,92,255,.55),transparen
 #cats.cgrid .tile>i i{font-size:32px}
 #cats.cgrid .tile:active{transform:scale(.96)}
 </style>
-<div id="rd" aria-hidden="true"><i class="fa-solid fa-car-side fw" style="color:#e4c47c;animation-duration:9s;animation-delay:0s"></i><i class="fa-solid fa-truck fw" style="color:#7ec8ff;animation-duration:15s;animation-delay:-6s"></i><i class="fa-solid fa-tractor rv" style="color:#8fe3a0;animation-duration:21s;animation-delay:-13s"></i><i class="fa-solid fa-motorcycle rv" style="color:#ff9d8a;animation-duration:7s;animation-delay:-3s"></i></div><style>
+<style>
 #frate,#ftime,#floc{display:none!important}
 .chip.on,.sel .on,.sel .on *,[data-theme=dark] .chip.on{background:#4b2fb8!important;color:#fff!important}
-body{padding-top:calc(38px + env(safe-area-inset-top,0px))!important}
-#rd{position:fixed;left:0;right:0;top:0;height:calc(38px + env(safe-area-inset-top,0px));background:#241a52;z-index:40;overflow:hidden;pointer-events:none}
+#rd{position:relative;height:40px;margin-top:14px;overflow:hidden;pointer-events:none}
 #rd:after{content:"";position:absolute;left:0;right:-40px;bottom:6px;border-bottom:2px dashed #e4c47c99;animation:ln .6s linear infinite}
 #rd i{position:absolute;bottom:9px;font-size:21px;z-index:1;animation:fw linear infinite both}
 #rd i.rv{animation-name:rv}
 @keyframes fw{from{left:-40px}to{left:100%}}
 @keyframes rv{from{left:100%;transform:scaleX(-1)}to{left:-40px;transform:scaleX(-1)}}
 @keyframes ln{to{transform:translateX(-12px)}}
-.road{display:none!important}
 .bkd{font-size:13px;margin:8px 0}.bkd span{display:inline-block;margin:3px;padding:3px 9px;border-radius:99px;background:#e5484d;color:#fff}
 .bkb{width:100%;padding:10px;margin-bottom:8px;border-radius:14px;border:1px solid var(--line);background:var(--sf);color:inherit;font:600 14px Hind,sans-serif}
 #cal{position:fixed;inset:0;z-index:90;display:none;place-items:center;background:#0b072399}#cal.open{display:grid}
